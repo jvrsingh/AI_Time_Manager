@@ -1,0 +1,25 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from time_manager.api.v1.health import router as health_router
+from time_manager.api.v1.logs import router as logs_router
+from time_manager.core.config import settings
+from time_manager.infrastructure.db.session import init_db
+
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(
+    title=settings.app_name,
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+app.include_router(health_router)
+app.include_router(logs_router)
