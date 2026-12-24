@@ -2,11 +2,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from time_manager.api.v1.health import router as health_router
-from time_manager.api.v1.logs import router as logs_router
+from time_manager.api.v1.health_router import router as health_router
+from time_manager.api.v1.logs_router import router as logs_router
+from time_manager.api.v1.timetable_router import router as timetable_router
 from time_manager.core.config import settings
 from time_manager.infrastructure.db.session import init_db
-
 
 
 @asynccontextmanager
@@ -23,3 +23,4 @@ app = FastAPI(
 
 app.include_router(health_router)
 app.include_router(logs_router)
+app.include_router(timetable_router)
