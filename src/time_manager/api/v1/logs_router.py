@@ -4,7 +4,7 @@ from time_manager.api.dependencies import (
     get_create_log_use_case,
     get_list_logs_use_case,
 )
-from time_manager.api.schemas.activity_log import (
+from time_manager.api.schemas.activity_log_schema import (
     ActivityLogCreateRequest,
     ActivityLogResponse,
 )
