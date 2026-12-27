@@ -32,6 +32,21 @@ class DashboardApiClient:
         return self._get("/api/v1/timetable")
 
 
+    def _post(self, path: str, payload: dict[str, Any], timeout: float = 30.0) -> Any:
+        try:
+            response = httpx.post(f"{self._base_url}{path}", json=payload, timeout=timeout)
+            response.raise_for_status()
+            return response.json()
+        except httpx.ConnectError as exc:
+            raise DashboardApiError("Cannot connect to FastAPI. Make sure Uvicorn is running on port 8000.") from exc
+        except httpx.HTTPStatusError as exc:
+            raise DashboardApiError(f"API error ({exc.response.status_code}): {exc.response.text}") from exc
+
+    def get_ai_coach_report(self, start_date: str | None = None, end_date: str | None = None, user_question: str = "") -> dict[str, Any]:
+        payload = {"start_date": start_date, "end_date": end_date, "user_question": user_question}
+        return self._post("/api/v1/ai/coach", payload=payload, timeout=30.0)
+
+
 # ==============================================================================
 # FILE EXPLANATION: dashboard/api_client.py
 # ==============================================================================
@@ -55,3 +70,9 @@ class DashboardApiClient:
 #    - def get_summary / get_logs / get_timetable:
 #        Public methods that build optional date query params and call _get() for each endpoint.
 # ==============================================================================
+
+
+#    - def _post(self, path, payload, timeout):
+#        Private helper for HTTP POST requests with a 30s timeout for LLM responses.
+#    - def get_ai_coach_report(self, start_date, end_date, user_question):
+#        Sends the selected date range and question to POST /api/v1/ai/coach and returns the coaching JSON.

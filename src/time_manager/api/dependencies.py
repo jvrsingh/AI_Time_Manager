@@ -1,7 +1,10 @@
 from fastapi import Depends
 from sqlalchemy.orm import Session
 from time_manager.application.analytics import GetAnalyticsSummaryUseCase
-
+from time_manager.application.ai.ai_coach_service import AiCoachService
+from time_manager.core.config import settings
+from time_manager.domain.ports.llm_port import LLMProvider
+from time_manager.infrastructure.llm.gemini_client import GeminiLLMClient
 from time_manager.application.logs import (
     CreateActivityLogUseCase,
     ListActivityLogsUseCase,
@@ -65,3 +68,11 @@ def get_delete_timetable_use_case(
 
 def get_analytics_summary_use_case(log_repo: LogRepository = Depends(get_log_repository), timetable_repo: TimetableRepository = Depends(get_timetable_repository)) -> GetAnalyticsSummaryUseCase:
     return GetAnalyticsSummaryUseCase(log_repo=log_repo, timetable_repo=timetable_repo)
+
+
+def get_llm_provider() -> LLMProvider:
+    return GeminiLLMClient(api_key=settings.gemini_api_key, model_name=settings.gemini_model)
+
+
+def get_ai_coach_service(log_repo: LogRepository = Depends(get_log_repository), timetable_repo: TimetableRepository = Depends(get_timetable_repository), llm_provider: LLMProvider = Depends(get_llm_provider)) -> AiCoachService:
+    return AiCoachService(log_repo=log_repo, timetable_repo=timetable_repo, llm_provider=llm_provider)

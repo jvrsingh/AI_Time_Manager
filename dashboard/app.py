@@ -27,6 +27,7 @@ class TimeManagerDashboard:
         st.divider()
         self._render_logs_table(logs)
         self._render_timetable_table(timetable)
+        self._render_ai_coach(start_str, end_str)
 
     def _render_sidebar_filters(self) -> tuple[str | None, str | None]:
         st.sidebar.header("Date Filter")
@@ -70,6 +71,32 @@ class TimeManagerDashboard:
             return
         st.dataframe(timetable, use_container_width=True)
 
+    def _render_ai_coach(self, start_date: str | None, end_date: str | None) -> None:
+        st.divider()
+        st.subheader("Ask My AI Coach")
+        user_question = st.text_input("Ask a question about your productivity:", value="Where am I falling behind compared to my timetable?")
+
+        if st.button("Generate Coaching Report", type="primary"):
+            with st.spinner("Analyzing your logs and timetable with Gemini..."):
+                try:
+                    report = self._api_client.get_ai_coach_report(start_date=start_date, end_date=end_date, user_question=user_question)
+                    st.info(report.get("summary", ""))
+                    col1, col2 = st.columns(2)
+                    with col1:
+                        st.markdown("**Wins**")
+                        for item in report.get("wins", []):
+                            st.markdown(f"- {item}")
+                    with col2:
+                        st.markdown("**Gaps**")
+                        for item in report.get("gaps", []):
+                            st.markdown(f"- {item}")
+                    st.markdown("**Action Plan**")
+                    for idx, step in enumerate(report.get("action_plan", []), start=1):
+                        st.markdown(f"{idx}. {step}")
+                    st.caption(f"Model used: {report.get('model_used', 'unknown')}")
+                except DashboardApiError as exc:
+                    st.error(str(exc))
+
 
 def main() -> None:
     api_client = DashboardApiClient(base_url="http://127.0.0.1:8000")
@@ -85,22 +112,22 @@ if __name__ == "__main__":
 # FILE EXPLANATION: dashboard/app.py
 # ==============================================================================
 # 1. PROJECT ASPECT COMPLETED:
-#    - Visual Web UI for your Personal AI Time Manager (Phase 3.2).
+#    - Visual Web UI for your Personal AI Time Manager (Phase 3.2 + Phase 4.3).
 #    - Operation performed: Displays KPI cards (total logs, total minutes,
 #      average focus score, planned daily minutes), a category bar chart,
-#      your activity logs table, and your planned timetable with date filtering.
-#    - Pure presentation layer: does zero SQL or business math itself.
+#      activity logs, planned timetable, and the "Ask My AI Coach" panel.
+#    - Pure presentation layer: does zero SQL, business math, or direct LLM calls.
 #
 # 2. FLOW POSITION:
 #    [Browser (localhost:8501)] <--renders--> [TimeManagerDashboard (app.py)]
-#      --(calls)--> [DashboardApiClient (api_client.py)] --(HTTP GET)--> [FastAPI]
+#      --(calls)--> [DashboardApiClient (api_client.py)] --(HTTP GET/POST)--> [FastAPI]
 #
 # 3. CLASS & METHOD BREAKDOWN:
 #    - class TimeManagerDashboard:
 #        Organizes the Streamlit page into clean, single-responsibility sections.
 #    - def render(self):
 #        Main page flow: reads sidebar date filter, fetches data from FastAPI,
-#        and renders KPIs, chart, logs table, and timetable table.
+#        and renders KPIs, chart, logs table, timetable table, and AI Coach panel.
 #    - def _render_sidebar_filters(self):
 #        Draws the optional Start/End Date picker in the left sidebar.
 #    - def _render_kpis(self, summary):
@@ -109,6 +136,10 @@ if __name__ == "__main__":
 #        Converts category_breakdown into a dict and plots a bar chart.
 #    - def _render_logs_table / _render_timetable_table:
 #        Displays your raw activity logs and timetable entries as interactive tables.
+#    - def _render_ai_coach(self, start_date, end_date):
+#        Renders the Phase 4 "Ask My AI Coach" section using the sidebar's active date range.
+#        Calls DashboardApiClient.get_ai_coach_report() on button click, displays a spinner,
+#        and renders Summary, Wins, Gaps, Action Plan, and Model Used cleanly on screen.
 #    - def main():
 #        Composition Root: wires DashboardApiClient into TimeManagerDashboard and renders it.
 # ==============================================================================
