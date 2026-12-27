@@ -1,5 +1,6 @@
 from fastapi import Depends
 from sqlalchemy.orm import Session
+from time_manager.application.analytics import GetAnalyticsSummaryUseCase
 
 from time_manager.application.logs import (
     CreateActivityLogUseCase,
@@ -61,3 +62,6 @@ def get_delete_timetable_use_case(
     repo: TimetableRepository = Depends(get_timetable_repository),
 ) -> DeleteTimetableEntryUseCase:
     return DeleteTimetableEntryUseCase(repo=repo)
+
+def get_analytics_summary_use_case(log_repo: LogRepository = Depends(get_log_repository), timetable_repo: TimetableRepository = Depends(get_timetable_repository)) -> GetAnalyticsSummaryUseCase:
+    return GetAnalyticsSummaryUseCase(log_repo=log_repo, timetable_repo=timetable_repo)
