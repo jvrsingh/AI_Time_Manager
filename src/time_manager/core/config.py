@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     api_port: int = 8000
     database_path: str = "time_manager.db"
     gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
